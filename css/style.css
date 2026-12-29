@@ -159,4 +159,25 @@ animation:none!important
 .contact-detail i,.navlinks a::after,.btn::after,.nav-cta::after,.submit::after{
 transition:none!important
 }
+.scroll-pigeon{display:none!important}
+}
+
+.scroll-pigeon{
+position:fixed;
+z-index:45;
+left:0;
+top:126px;
+width:clamp(94px,9vw,150px);
+height:auto;
+pointer-events:none;
+will-change:transform;
+transform:translate3d(-180px,0,0);
+opacity:0;
+mix-blend-mode:multiply;
+filter:drop-shadow(0 10px 12px rgba(16,42,67,.18));
+transition:opacity .25s ease
+}
+.scroll-pigeon.is-visible{opacity:.92}
+@media(max-width:680px){
+.scroll-pigeon{top:108px;width:82px;opacity:.78}
 }

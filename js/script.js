@@ -16,3 +16,36 @@ document.getElementById('leadForm').addEventListener('submit',function(e){
  window.open('https://wa.me/917597329175?text='+body,'_blank','noopener');
 });
 document.getElementById('year').textContent=new Date().getFullYear();
+
+const scrollPigeon=document.getElementById('scrollPigeon');
+let pigeonCycle=0;
+let pigeonRaf=0;
+let atTop=false;
+
+function updateScrollPigeon(){
+ const scrollRange=Math.max(document.documentElement.scrollHeight-window.innerHeight,1);
+ const progress=Math.min(Math.max(window.scrollY/scrollRange,0),1);
+ const travel=Math.max(window.innerWidth+180,520);
+ const x=-180+progress*travel;
+ const y=Math.sin(progress*Math.PI*6)*18+(progress*progress*25);
+ const scale=.86+Math.sin(progress*Math.PI*3)*.08;
+ const tilt=Math.sin(progress*Math.PI*8)*5;
+
+ scrollPigeon.style.transform=`translate3d(${x}px,${y}px,0) scale(${scale}) rotate(${tilt}deg)`;
+ scrollPigeon.classList.toggle('is-visible',window.scrollY>35);
+
+ if(window.scrollY<35&&!atTop){
+  atTop=true;
+  pigeonCycle++;
+  scrollPigeon.src=`ANIMATED VIDEO/Flapping Pigeon Animation Frames.gif?cycle=${pigeonCycle}`;
+ }else if(window.scrollY>=35){
+  atTop=false;
+ }
+}
+
+window.addEventListener('scroll',()=>{
+ cancelAnimationFrame(pigeonRaf);
+ pigeonRaf=requestAnimationFrame(updateScrollPigeon);
+},{passive:true});
+window.addEventListener('resize',updateScrollPigeon);
+updateScrollPigeon();
