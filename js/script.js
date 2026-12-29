@@ -2,7 +2,12 @@ const menuBtn=document.getElementById('menuBtn'),navlinks=document.getElementByI
 menuBtn.addEventListener('click',()=>{navlinks.classList.toggle('open');menuBtn.innerHTML=navlinks.classList.contains('open')?'<i class="fa-solid fa-xmark"></i>':'<i class="fa-solid fa-bars"></i>';});
 navlinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{navlinks.classList.remove('open');menuBtn.innerHTML='<i class="fa-solid fa-bars"></i>';}));
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');observer.unobserve(e.target);}}),{threshold:.08});
-document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+document.querySelectorAll('.reveal').forEach((el,index)=>{
+ const siblings=el.parentElement?.querySelectorAll('.reveal')||[];
+ const siblingIndex=[...siblings].indexOf(el);
+ el.style.setProperty('--reveal-delay',`${Math.min(siblingIndex,5)*70}ms`);
+ observer.observe(el);
+});
 document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{const select=document.getElementById('service');select.value=link.dataset.service;}));
 document.getElementById('leadForm').addEventListener('submit',function(e){
  e.preventDefault();
