@@ -21,15 +21,49 @@ const scrollPigeon=document.getElementById('scrollPigeon');
 let pigeonCycle=0;
 let pigeonRaf=0;
 let atTop=false;
+let pigeonDragging=false;
+
+scrollPigeon.addEventListener('pointerdown',(event)=>{
+ pigeonDragging=true;
+ scrollPigeon.setPointerCapture(event.pointerId);
+ scrollPigeon.classList.add('is-dragging');
+ scrollPigeon.classList.add('is-visible');
+ event.preventDefault();
+});
+
+scrollPigeon.addEventListener('pointermove',(event)=>{
+ if(!pigeonDragging)return;
+ const baseTop=parseFloat(getComputedStyle(scrollPigeon).top)||126;
+ const x=event.clientX-scrollPigeon.offsetWidth*.75;
+ const y=event.clientY-baseTop-scrollPigeon.offsetHeight*.75;
+ scrollPigeon.style.transform=`translate3d(${x}px,${y}px,0) scale(1.5)`;
+ event.preventDefault();
+});
+
+function stopDragging(event){
+ if(!pigeonDragging)return;
+ pigeonDragging=false;
+ scrollPigeon.classList.remove('is-dragging');
+ if(event.pointerId&&scrollPigeon.hasPointerCapture(event.pointerId)){
+  scrollPigeon.releasePointerCapture(event.pointerId);
+ }
+ cancelAnimationFrame(pigeonRaf);
+ pigeonRaf=requestAnimationFrame(updateScrollPigeon);
+}
+
+scrollPigeon.addEventListener('pointerup',stopDragging);
+scrollPigeon.addEventListener('pointercancel',stopDragging);
 
 function updateScrollPigeon(){
+ if(pigeonDragging)return;
  const scrollRange=Math.max(document.documentElement.scrollHeight-window.innerHeight,1);
  const progress=Math.min(Math.max(window.scrollY/scrollRange,0),1);
  const travel=Math.max(window.innerWidth+180,520);
- const x=-180+progress*travel;
- const y=Math.sin(progress*Math.PI*6)*18+(progress*progress*25);
- const scale=.86+Math.sin(progress*Math.PI*3)*.08;
- const tilt=Math.sin(progress*Math.PI*8)*5;
+ const forwardBack=Math.sin(progress*Math.PI*10)*Math.min(window.innerWidth*.28,180);
+ const x=-180+progress*travel+forwardBack;
+ const y=Math.sin(progress*Math.PI*8)*24+(progress*progress*18);
+ const scale=1.5+Math.sin(progress*Math.PI*4)*.06;
+ const tilt=Math.sin(progress*Math.PI*10)*7;
 
  scrollPigeon.style.transform=`translate3d(${x}px,${y}px,0) scale(${scale}) rotate(${tilt}deg)`;
  scrollPigeon.classList.toggle('is-visible',window.scrollY>35);

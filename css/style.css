@@ -175,9 +175,17 @@ transform:translate3d(-180px,0,0);
 opacity:0;
 mix-blend-mode:multiply;
 filter:drop-shadow(0 10px 12px rgba(16,42,67,.18));
-transition:opacity .25s ease
+transition:opacity .25s ease;
+cursor:grab;
+touch-action:none;
+user-select:none
 }
 .scroll-pigeon.is-visible{opacity:.92}
+.scroll-pigeon.is-dragging{
+cursor:grabbing;
+filter:drop-shadow(0 16px 16px rgba(16,42,67,.28));
+opacity:1
+}
 @media(max-width:680px){
-.scroll-pigeon{top:108px;width:82px;opacity:.78}
+.scroll-pigeon{top:108px;width:96px;opacity:.78}
 }
