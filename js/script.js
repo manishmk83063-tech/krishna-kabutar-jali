@@ -22,23 +22,30 @@ let pigeonCycle=0;
 let pigeonRaf=0;
 let atTop=false;
 let pigeonDragging=false;
+let pigeonOffsetX=0;
+let pigeonOffsetY=0;
 
 scrollPigeon.addEventListener('pointerdown',(event)=>{
  pigeonDragging=true;
+ const rect=scrollPigeon.getBoundingClientRect();
+ pigeonOffsetX=event.clientX-rect.left;
+ pigeonOffsetY=event.clientY-rect.top;
  scrollPigeon.setPointerCapture(event.pointerId);
  scrollPigeon.classList.add('is-dragging');
  scrollPigeon.classList.add('is-visible');
  event.preventDefault();
 });
 
-scrollPigeon.addEventListener('pointermove',(event)=>{
+function movePigeon(event){
  if(!pigeonDragging)return;
- const baseTop=parseFloat(getComputedStyle(scrollPigeon).top)||126;
- const x=event.clientX-scrollPigeon.offsetWidth*.75;
- const y=event.clientY-baseTop-scrollPigeon.offsetHeight*.75;
- scrollPigeon.style.transform=`translate3d(${x}px,${y}px,0) scale(1.5)`;
+ scrollPigeon.style.left=`${event.clientX-pigeonOffsetX}px`;
+ scrollPigeon.style.top=`${event.clientY-pigeonOffsetY}px`;
+ scrollPigeon.style.transform='scale(1.5)';
  event.preventDefault();
-});
+}
+
+scrollPigeon.addEventListener('pointermove',movePigeon,{passive:false});
+document.addEventListener('pointermove',movePigeon,{passive:false});
 
 function stopDragging(event){
  if(!pigeonDragging)return;
@@ -47,12 +54,16 @@ function stopDragging(event){
  if(event.pointerId&&scrollPigeon.hasPointerCapture(event.pointerId)){
   scrollPigeon.releasePointerCapture(event.pointerId);
  }
+ scrollPigeon.style.left='';
+ scrollPigeon.style.top='';
  cancelAnimationFrame(pigeonRaf);
  pigeonRaf=requestAnimationFrame(updateScrollPigeon);
 }
 
 scrollPigeon.addEventListener('pointerup',stopDragging);
 scrollPigeon.addEventListener('pointercancel',stopDragging);
+document.addEventListener('pointerup',stopDragging);
+document.addEventListener('pointercancel',stopDragging);
 
 function updateScrollPigeon(){
  if(pigeonDragging)return;
